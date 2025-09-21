@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binariador</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ac11cb 0%, #1af525 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .description {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #2575fc;
+            outline: none;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        button {
+            background: linear-gradient(to right, #25fc5462, #2d11cb8c);
+            color: black;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px dashed #2575fc;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            text-align: center;
+        }
+        
+        #result {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            color: #2575fc;
+            word-break: break-all;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .binary-explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4fc;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sumador de Valores Binarios</h1>
+        <p class="description">Ingresa tres números binarios (solo 0 y 1) y obtén el resultado de su suma en binario.</p>
+        
+        <div class="input-group">
+            <label for="binary1">Primer valor:</label>
+            <input type="text" id="binary1" placeholder="Ej: 1010" maxlength="8">
+            <div class="error" id="error1">Solo se permiten 0 y 1</div>
+        </div>
+        
+        <div class="input-group">
+            <label for="binary2">Segundo valor:</label>
+            <input type="text" id="binary2" placeholder="Ej: 1101" maxlength="8">
+            <div class="error" id="error2">Solo se permiten 0 y 1</div>
+        </div>
+        
+        <div class="input-group">
+            <label for="binary3">Tercer valor:</label>
+            <input type="text" id="binary3" placeholder="Ej: 1001" maxlength="8">
+            <div class="error" id="error3">Solo se permiten 0 y 1</div>
+        </div>
+        
+        <button id="calculate">Calcular Suma</button>
+        
+        <div class="result-container">
+            <div class="result-label">Resultado en binario:</div>
+            <div id="result">---</div>
+        </div>
+        
+        <div class="binary-explanation">
+            <strong>Nota:</strong> Los números binarios solo contienen 0 y 1. La suma se realiza convirtiendo los valores a decimal, sumándolos y luego convirtiendo el resultado de vuelta a binario.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const binaryInput1 = document.getElementById('binary1');
+            const binaryInput2 = document.getElementById('binary2');
+            const binaryInput3 = document.getElementById('binary3');
+            const error1 = document.getElementById('error1');
+            const error2 = document.getElementById('error2');
+            const error3 = document.getElementById('error3');
+            const calculateButton = document.getElementById('calculate');
+            const resultElement = document.getElementById('result');
+            
+            // Función para validar entrada binaria
+            function validateBinary(input, errorElement) {
+                const value = input.value;
+                if (value === '') {
+                    errorElement.style.display = 'none';
+                    return true;
+                }
+                
+                // Verificar que solo contenga 0 y 1
+                if (!/^[01]+$/.test(value)) {
+                    errorElement.style.display = 'block';
+                    return false;
+                } else {
+                    errorElement.style.display = 'none';
+                    return true;
+                }
+            }
+        
+            function binaryToDecimal(binary) {
+                if (binary === '') return 0;
+                return parseInt(binary, 2);
+            }
+            
+            function decimalToBinary(decimal) {
+                return decimal.toString(2);
+            }
+            
+            binaryInput1.addEventListener('blur', function() {
+                validateBinary(binaryInput1, error1);
+            });
+            
+            binaryInput2.addEventListener('blur', function() {
+                validateBinary(binaryInput2, error2);
+            });
+            
+            binaryInput3.addEventListener('blur', function() {
+                validateBinary(binaryInput3, error3);
+            });
+            
+            // Calcular la suma cuando se hace clic en el botón
+            calculateButton.addEventListener('click', function() {
+
+                const isValid1 = validateBinary(binaryInput1, error1);
+                const isValid2 = validateBinary(binaryInput2, error2);
+                const isValid3 = validateBinary(binaryInput3, error3);
+                
+                if (!isValid1 || !isValid2 || !isValid3) {
+                    resultElement.textContent = 'Error: Entrada no válida';
+                    return;
+                }
+                
+
+                const decimal1 = binaryToDecimal(binaryInput1.value);
+                const decimal2 = binaryToDecimal(binaryInput2.value);
+                const decimal3 = binaryToDecimal(binaryInput3.value);
+                
+                const sumDecimal = decimal1 + decimal2 + decimal3;
+                
+                // Convertir resultado a binario
+                const sumBinary = decimalToBinary(sumDecimal);
+                resultElement.textContent = sumBinary || '0';
+            });
+        });
+    </script>
+</body>
+</html>
